@@ -20,6 +20,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { AccountLogo } from '@/components/account-logo';
 import { AdaptiveGlass } from '@/components/adaptive-glass';
 import { AmbientBackdrop } from '@/components/ambient-backdrop';
 import { AppIcon } from '@/components/app-icon';
@@ -507,11 +508,15 @@ export function VoiceScreen() {
                             key={acc.id}
                             onPress={() => updateDraft(d.id, { accountId: acc.id })}
                             style={{
-                              paddingHorizontal: 10,
-                              paddingVertical: 6,
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 6,
+                              paddingHorizontal: 9,
+                              paddingVertical: 5,
                               borderRadius: radius.full,
                               backgroundColor: selected ? acc.color : colors.groupedBackground,
                             }}>
+                            <AccountLogo name={acc.name} icon={acc.icon} color={selected ? '#FFFFFF' : acc.color} size={18} borderRadius={9} />
                             <Text
                               style={{
                                 fontSize: 12,

@@ -1,11 +1,11 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { verifyStoredPin } from '@/services/pin-security';
-import { colors, radius, spacing, useBrandColors } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
 import { AdaptiveGlass } from './adaptive-glass';
 import { AmbientBackdrop } from './ambient-backdrop';
-import { AppIcon } from './app-icon';
 import { PinPad } from './pin-pad';
 
 export function LockScreen({
@@ -17,7 +17,6 @@ export function LockScreen({
   onBiometricUnlock: () => void;
   onPinUnlock: () => void;
 }) {
-  const brand = useBrandColors();
   const [error, setError] = useState<string | null>(null);
 
   const handlePinComplete = async (pin: string) => {
@@ -51,17 +50,15 @@ export function LockScreen({
           alignItems: 'center',
           gap: spacing.md,
         }}>
-        <View
+        <Image
+          source={require('@/assets/images/kauri-logo.png')}
+          contentFit="cover"
           style={{
             width: 58,
             height: 58,
-            borderRadius: radius.full,
-            backgroundColor: brand.primarySoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <AppIcon name="lock.fill" size={26} color={brand.primary} />
-        </View>
+            borderRadius: 15,
+          }}
+        />
         <PinPad
           title="Kauri verrouillé"
           subtitle="Entrez votre code PIN à 4 chiffres"

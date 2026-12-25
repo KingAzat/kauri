@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 
+import { AccountLogo } from '@/components/account-logo';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { FREQUENCY_LABELS, type RecurringFrequency } from '@/constants';
@@ -307,11 +308,15 @@ export default function RecurringFormRoute() {
                     key={acc.id}
                     onPress={() => setAccountId(acc.id)}
                     style={{
-                      paddingHorizontal: spacing.smd,
-                      paddingVertical: 7,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 6,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
                       borderRadius: radius.full,
                       backgroundColor: active ? acc.color : colors.groupedBackground,
                     }}>
+                    <AccountLogo name={acc.name} icon={acc.icon} color={active ? '#FFFFFF' : acc.color} size={18} borderRadius={9} />
                     <Text
                       style={{
                         fontSize: 12,

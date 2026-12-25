@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 
@@ -60,18 +61,15 @@ export function OnboardingSheet({ onDone }: { onDone: () => void }) {
           gap: spacing.md,
         }}>
         <View style={{ alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs }}>
-          <View
+          <Image
+            source={require('@/assets/images/kauri-logo.png')}
+            contentFit="cover"
             style={{
-              width: 72,
-              height: 72,
-              borderRadius: radius.xl,
-              borderCurve: 'continuous',
-              backgroundColor: brand.primary,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <AppIcon name="mic.fill" size={34} color={brand.primaryText} />
-          </View>
+              width: 78,
+              height: 78,
+              borderRadius: 20,
+            }}
+          />
           <Text style={[type.heroAmount, { fontSize: 30, textAlign: 'center' }]}>
             Bienvenue sur Kauri
           </Text>

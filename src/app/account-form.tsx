@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 
+import { AccountLogo } from '@/components/account-logo';
 import { AppIcon } from '@/components/app-icon';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -148,6 +149,13 @@ export default function AccountFormRoute() {
           style={{ flex: 1, backgroundColor: colors.groupedBackground }}
           contentContainerStyle={{ padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xxl }}>
           <Card style={{ gap: spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+              <AccountLogo name={name || 'Compte'} icon={ACCOUNT_TYPE_ICONS[accType]} color={color} size={44} borderRadius={radius.md} />
+              <View style={{ flex: 1 }}>
+                <Text style={type.subheadStrong}>{name || 'Aperçu du compte'}</Text>
+                <Text style={type.caption}>{ACCOUNT_TYPE_LABELS[accType]}</Text>
+              </View>
+            </View>
             <Text style={type.caption}>Nom du compte</Text>
             <TextInput
               value={name}

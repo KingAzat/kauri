@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 
+import { AccountLogo } from '@/components/account-logo';
 import { AdaptiveGlass } from '@/components/adaptive-glass';
 import { AmbientBackdrop } from '@/components/ambient-backdrop';
 import { AmountText } from '@/components/amount-text';
@@ -390,18 +391,7 @@ export function HomeScreen() {
                   gap: spacing.sm,
                 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                  <View
-                    style={{
-                      width: 30,
-                      height: 30,
-                      borderRadius: radius.sm,
-                      borderCurve: 'continuous',
-                      backgroundColor: `${acc.color}22`,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <AppIcon name={acc.icon} size={16} color={acc.color} />
-                  </View>
+                  <AccountLogo name={acc.name} icon={acc.icon} color={acc.color} size={32} />
                   <Text numberOfLines={1} style={[type.subheadStrong, { flex: 1 }]}>
                     {acc.name}
                   </Text>
@@ -434,18 +424,7 @@ export function HomeScreen() {
                   gap: spacing.sm,
                 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                  <View
-                    style={{
-                      width: 30,
-                      height: 30,
-                      borderRadius: radius.sm,
-                      borderCurve: 'continuous',
-                      backgroundColor: `${acc.color}22`,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <AppIcon name={acc.icon} size={16} color={acc.color} />
-                  </View>
+                  <AccountLogo name={acc.name} icon={acc.icon} color={acc.color} size={32} />
                   <Text numberOfLines={1} style={[type.subheadStrong, { flex: 1 }]}>
                     {acc.name}
                   </Text>

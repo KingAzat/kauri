@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, useColorScheme, View } from 'react-native';
 
+import { AccountLogo } from '@/components/account-logo';
 import { AdaptiveGlass } from '@/components/adaptive-glass';
 import { AmbientBackdrop } from '@/components/ambient-backdrop';
 import { AmountText } from '@/components/amount-text';
@@ -105,18 +106,7 @@ export function AccountsScreen() {
                     borderBottomWidth: idx < activeAccounts.length - 1 ? 0.5 : 0,
                     borderBottomColor: colors.separator,
                   })}>
-                  <View
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: radius.md,
-                      borderCurve: 'continuous',
-                      backgroundColor: `${acc.color}22`,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <AppIcon name={acc.icon} size={20} color={acc.color} />
-                  </View>
+                  <AccountLogo name={acc.name} icon={acc.icon} color={acc.color} size={42} borderRadius={radius.md} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text numberOfLines={1} style={type.bodyMedium}>
                       {acc.name}
@@ -163,7 +153,7 @@ export function AccountsScreen() {
                         borderBottomWidth: idx < archivedAccounts.length - 1 ? 0.5 : 0,
                         borderBottomColor: colors.separator,
                       }}>
-                      <AppIcon name={acc.icon} size={18} color={acc.color} />
+                      <AccountLogo name={acc.name} icon={acc.icon} color={acc.color} size={28} />
                       <Text style={[type.body, { flex: 1 }]}>{acc.name}</Text>
                       <AmountText amount={acc.balance} currency={settings.currency} style={type.amount} />
                     </Pressable>

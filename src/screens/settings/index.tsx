@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 
+import { AccountLogo } from '@/components/account-logo';
 import { AmbientBackdrop } from '@/components/ambient-backdrop';
 import { AppIcon } from '@/components/app-icon';
 import { Button } from '@/components/button';
@@ -485,12 +486,16 @@ export function SettingsScreen() {
                       key={acc.id}
                       onPress={() => updateSettings({ defaultAccountId: acc.id })}
                       style={{
-                        paddingHorizontal: spacing.smd,
-                        paddingVertical: 8,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
                         borderRadius: radius.md,
                         borderCurve: 'continuous',
                         backgroundColor: active ? acc.color : colors.groupedBackground,
                       }}>
+                      <AccountLogo name={acc.name} icon={acc.icon} color={active ? '#FFFFFF' : acc.color} size={20} borderRadius={6} />
                       <Text
                         style={{
                           fontSize: 13,

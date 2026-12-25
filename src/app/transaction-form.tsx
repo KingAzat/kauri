@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { AccountLogo } from '@/components/account-logo';
 import { AdaptiveGlass } from '@/components/adaptive-glass';
 import { AppIcon } from '@/components/app-icon';
 import { Button } from '@/components/button';
@@ -467,11 +468,15 @@ export default function TransactionFormRoute() {
                       key={acc.id}
                       onPress={() => setAccountId(acc.id)}
                       style={{
-                        paddingHorizontal: spacing.smd,
-                        paddingVertical: 8,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
                         borderRadius: radius.full,
                         backgroundColor: selected ? acc.color : colors.groupedBackground,
                       }}>
+                      <AccountLogo name={acc.name} icon={acc.icon} color={selected ? '#FFFFFF' : acc.color} size={20} borderRadius={10} />
                       <Text
                         style={{
                           fontSize: 13,
@@ -496,11 +501,15 @@ export default function TransactionFormRoute() {
                           key={`to-${acc.id}`}
                           onPress={() => setToAccountId(acc.id)}
                           style={{
-                            paddingHorizontal: spacing.smd,
-                            paddingVertical: 8,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 6,
+                            paddingHorizontal: 10,
+                            paddingVertical: 6,
                             borderRadius: radius.full,
                             backgroundColor: selected ? acc.color : colors.groupedBackground,
                           }}>
+                          <AccountLogo name={acc.name} icon={acc.icon} color={selected ? '#FFFFFF' : acc.color} size={20} borderRadius={10} />
                           <Text
                             style={{
                               fontSize: 13,
