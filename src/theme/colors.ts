@@ -3,7 +3,7 @@ import { Platform, useColorScheme } from 'react-native';
 
 import { useSettings } from '@/hooks/use-settings';
 
-export const WEB_PALETTES = {
+export const PALETTES = {
   light: {
     label: '#0F172A',
     secondaryLabel: '#475569',
@@ -13,7 +13,7 @@ export const WEB_PALETTES = {
     groupedBackground: '#EBF4F4',
     secondarySurface: 'rgba(255, 255, 255, 0.78)',
     tertiarySurface: 'rgba(15, 23, 42, 0.065)',
-    tint: '#0F766E',
+    tint: '#0D7C73',
   },
   dark: {
     label: '#F8FAFC',
@@ -28,9 +28,11 @@ export const WEB_PALETTES = {
   },
 } as const;
 
+export const WEB_PALETTES = PALETTES;
+
 export function applyWebThemeVars(scheme: 'light' | 'dark') {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-  const p = WEB_PALETTES[scheme];
+  const p = PALETTES[scheme];
   const root = document.documentElement;
   root.style.setProperty('--kauri-label', p.label);
   root.style.setProperty('--kauri-secondary-label', p.secondaryLabel);
@@ -54,60 +56,67 @@ export function useResolvedColorScheme(): 'light' | 'dark' {
   return system === 'dark' ? 'dark' : 'light';
 }
 
+export function useThemeColors() {
+  const scheme = useResolvedColorScheme();
+  return PALETTES[scheme];
+}
+
+// Note: On Android 10 (API 29), Material You dynamic colors (API 31+) don't exist;
+// using Color.android.material static values prevents missing/unexpected colors on older Android.
 export const colors = {
   label: Platform.select({
     ios: Color.ios.label,
-    android: Color.android.dynamic.onSurface,
+    android: Color.android.material.onSurface,
     web: 'var(--kauri-label, #0F172A)',
     default: '#0F172A',
   })!,
   secondaryLabel: Platform.select({
     ios: Color.ios.secondaryLabel,
-    android: Color.android.dynamic.onSurfaceVariant,
+    android: Color.android.material.onSurfaceVariant,
     web: 'var(--kauri-secondary-label, #475569)',
     default: '#475569',
   })!,
   tertiaryLabel: Platform.select({
     ios: Color.ios.tertiaryLabel,
-    android: Color.android.dynamic.outline,
+    android: Color.android.material.outline,
     web: 'var(--kauri-tertiary-label, #64748B)',
     default: '#64748B',
   })!,
   separator: Platform.select({
     ios: Color.ios.separator,
-    android: Color.android.dynamic.outlineVariant,
+    android: Color.android.material.outlineVariant,
     web: 'var(--kauri-separator, rgba(15, 23, 42, 0.10))',
     default: '#E2E8F0',
   })!,
   systemBackground: Platform.select({
     ios: Color.ios.systemBackground,
-    android: Color.android.dynamic.surface,
+    android: Color.android.material.surface,
     web: 'var(--kauri-system-bg, #F4F9F9)',
     default: '#F4F9F9',
   })!,
   groupedBackground: Platform.select({
     ios: Color.ios.systemGroupedBackground,
-    android: Color.android.dynamic.surfaceContainerLowest,
+    android: Color.android.material.surfaceContainerLowest,
     web: 'var(--kauri-grouped-bg, #EBF4F4)',
     default: '#EBF4F4',
   })!,
   secondarySurface: Platform.select({
     ios: Color.ios.secondarySystemGroupedBackground,
-    android: Color.android.dynamic.surfaceContainerLow,
+    android: Color.android.material.surfaceContainerLow,
     web: 'var(--kauri-secondary-surface, rgba(255, 255, 255, 0.78))',
     default: '#FFFFFF',
   })!,
   tertiarySurface: Platform.select({
     ios: Color.ios.tertiarySystemFill,
-    android: Color.android.dynamic.surfaceVariant,
+    android: Color.android.material.surfaceVariant,
     web: 'var(--kauri-tertiary-surface, rgba(15, 23, 42, 0.065))',
     default: '#E2E8F0',
   })!,
   tint: Platform.select({
     ios: Color.ios.systemBlue,
-    android: Color.android.dynamic.primary,
-    web: 'var(--kauri-tint, #0F766E)',
-    default: '#0F766E',
+    android: '#0D7C73',
+    web: 'var(--kauri-tint, #0D7C73)',
+    default: '#0D7C73',
   })!,
   onTint: '#FFFFFF',
 };
