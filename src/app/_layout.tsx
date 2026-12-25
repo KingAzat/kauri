@@ -11,6 +11,7 @@ import { OnboardingSheet } from '@/components/onboarding-sheet';
 import { FinanceProvider, useFinanceData } from '@/hooks/use-finance-data';
 import { useSettings } from '@/hooks/use-settings';
 import { authenticateUser, isBiometricAvailable } from '@/services/biometrics';
+import { applyWebThemeVars } from '@/theme/colors';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -135,9 +136,18 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+
+  useEffect(() => {
+    applyWebThemeVars(scheme);
+  }, [scheme]);
+
+  // Apply synchronously on web first render to avoid flash of mismatched colors
+  applyWebThemeVars(scheme);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
         <StatusBar style="auto" />
         <FinanceProvider>
           <RootNavigator />

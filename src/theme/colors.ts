@@ -1,50 +1,102 @@
 import { Color } from 'expo-router';
 import { Platform, useColorScheme } from 'react-native';
 
+export const WEB_PALETTES = {
+  light: {
+    label: '#0F172A',
+    secondaryLabel: '#475569',
+    tertiaryLabel: '#94A3B8',
+    separator: '#E2E8F0',
+    systemBackground: '#FFFFFF',
+    groupedBackground: '#F1F5F9',
+    secondarySurface: '#FFFFFF',
+    tertiarySurface: '#E2E8F0',
+    tint: '#0F766E',
+  },
+  dark: {
+    label: '#F8FAFC',
+    secondaryLabel: '#94A3B8',
+    tertiaryLabel: '#64748B',
+    separator: 'rgba(255, 255, 255, 0.12)',
+    systemBackground: '#0B1117',
+    groupedBackground: '#0B1117',
+    secondarySurface: '#141D26',
+    tertiarySurface: 'rgba(255, 255, 255, 0.10)',
+    tint: '#2DD4BF',
+  },
+} as const;
+
+export function applyWebThemeVars(scheme: 'light' | 'dark') {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  const p = WEB_PALETTES[scheme];
+  const root = document.documentElement;
+  root.style.setProperty('--kauri-label', p.label);
+  root.style.setProperty('--kauri-secondary-label', p.secondaryLabel);
+  root.style.setProperty('--kauri-tertiary-label', p.tertiaryLabel);
+  root.style.setProperty('--kauri-separator', p.separator);
+  root.style.setProperty('--kauri-system-bg', p.systemBackground);
+  root.style.setProperty('--kauri-grouped-bg', p.groupedBackground);
+  root.style.setProperty('--kauri-secondary-surface', p.secondarySurface);
+  root.style.setProperty('--kauri-tertiary-surface', p.tertiarySurface);
+  root.style.setProperty('--kauri-tint', p.tint);
+  root.style.colorScheme = scheme;
+  document.body.style.backgroundColor = p.groupedBackground;
+  document.body.style.color = p.label;
+}
+
 export const colors = {
   label: Platform.select({
     ios: Color.ios.label,
     android: Color.android.dynamic.onSurface,
-    default: '#111827',
+    web: 'var(--kauri-label, #0F172A)',
+    default: '#0F172A',
   })!,
   secondaryLabel: Platform.select({
     ios: Color.ios.secondaryLabel,
     android: Color.android.dynamic.onSurfaceVariant,
-    default: '#6B7280',
+    web: 'var(--kauri-secondary-label, #475569)',
+    default: '#475569',
   })!,
   tertiaryLabel: Platform.select({
     ios: Color.ios.tertiaryLabel,
     android: Color.android.dynamic.outline,
-    default: '#9CA3AF',
+    web: 'var(--kauri-tertiary-label, #94A3B8)',
+    default: '#94A3B8',
   })!,
   separator: Platform.select({
     ios: Color.ios.separator,
     android: Color.android.dynamic.outlineVariant,
-    default: '#E5E7EB',
+    web: 'var(--kauri-separator, #E2E8F0)',
+    default: '#E2E8F0',
   })!,
   systemBackground: Platform.select({
     ios: Color.ios.systemBackground,
     android: Color.android.dynamic.surface,
+    web: 'var(--kauri-system-bg, #FFFFFF)',
     default: '#FFFFFF',
   })!,
   groupedBackground: Platform.select({
     ios: Color.ios.systemGroupedBackground,
     android: Color.android.dynamic.surfaceContainerLowest,
-    default: '#F3F4F6',
+    web: 'var(--kauri-grouped-bg, #F1F5F9)',
+    default: '#F1F5F9',
   })!,
   secondarySurface: Platform.select({
     ios: Color.ios.secondarySystemGroupedBackground,
     android: Color.android.dynamic.surfaceContainerLow,
+    web: 'var(--kauri-secondary-surface, #FFFFFF)',
     default: '#FFFFFF',
   })!,
   tertiarySurface: Platform.select({
     ios: Color.ios.tertiarySystemFill,
     android: Color.android.dynamic.surfaceVariant,
-    default: '#E5E7EB',
+    web: 'var(--kauri-tertiary-surface, #E2E8F0)',
+    default: '#E2E8F0',
   })!,
   tint: Platform.select({
     ios: Color.ios.systemBlue,
     android: Color.android.dynamic.primary,
+    web: 'var(--kauri-tint, #0F766E)',
     default: '#0F766E',
   })!,
   onTint: '#FFFFFF',
@@ -63,8 +115,8 @@ const brandPalette = {
     transferSoft: '#DBEAFE',
     warning: '#D97706',
     warningSoft: '#FEF3C7',
-    cardBorder: '#E5E7EB',
-    chartTrack: '#E5E7EB',
+    cardBorder: '#E2E8F0',
+    chartTrack: '#E2E8F0',
   },
   dark: {
     primary: '#2DD4BF',
@@ -78,8 +130,8 @@ const brandPalette = {
     transferSoft: '#1E3A8A',
     warning: '#FBBF24',
     warningSoft: '#78350F',
-    cardBorder: '#27272A',
-    chartTrack: '#27272A',
+    cardBorder: '#273240',
+    chartTrack: '#263241',
   },
 } as const;
 

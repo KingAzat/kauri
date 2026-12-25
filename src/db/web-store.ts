@@ -89,7 +89,7 @@ export interface WebStoreData {
   savings_goals: WebSavingsGoal[];
 }
 
-const STORAGE_KEY = 'kauri_web_db_v2';
+const STORAGE_KEY = 'kauri_web_db_v4';
 
 function createBaseData(currency: CurrencyCode = DEFAULT_CURRENCY, withDemo = false): WebStoreData {
   const now = nowIsoLocal();
@@ -119,9 +119,9 @@ function createBaseData(currency: CurrencyCode = DEFAULT_CURRENCY, withDemo = fa
   ];
 
   const accounts: WebAccount[] = [
-    { id: next(), name: 'Espèces', type: 'cash', initial_balance: withDemo ? 25000 : 0, currency, color: '#0F9D6E', icon: 'banknote', archived: 0, created_at: now },
-    { id: next(), name: 'Wave', type: 'mobile_money', initial_balance: withDemo ? 120000 : 0, currency, color: '#0891B2', icon: 'iphone', archived: 0, created_at: now },
-    { id: next(), name: 'Orange Money', type: 'mobile_money', initial_balance: withDemo ? 65000 : 0, currency, color: '#EA580C', icon: 'iphone', archived: 0, created_at: now },
+    { id: next(), name: 'Espèces', type: 'cash', initial_balance: withDemo ? 245000 : 0, currency, color: '#0F9D6E', icon: 'banknote', archived: 0, created_at: now },
+    { id: next(), name: 'Wave', type: 'mobile_money', initial_balance: withDemo ? 145000 : 0, currency, color: '#0891B2', icon: 'iphone', archived: 0, created_at: now },
+    { id: next(), name: 'Orange Money', type: 'mobile_money', initial_balance: withDemo ? 425000 : 0, currency, color: '#EA580C', icon: 'iphone', archived: 0, created_at: now },
     { id: next(), name: 'Compte bancaire', type: 'bank', initial_balance: withDemo ? 480000 : 0, currency, color: '#2563EB', icon: 'building.columns', archived: 0, created_at: now },
   ];
 
@@ -152,7 +152,7 @@ export function appendDemoRecords(data: WebStoreData): void {
   const cashId = findAcc('esp');
   const waveId = findAcc('wave');
   const omId = findAcc('orange');
-  const bankId = findAcc('banq');
+  const bankId = findAcc('banc');
   const curMonth = currentMonthKey();
   const nextMonth = shiftMonthKey(curMonth, 1);
   const now = new Date();

@@ -115,7 +115,6 @@ export function AdaptiveGlass({
             boxShadow: isDark
               ? '0 8px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255,255,255,0.10)'
               : '0 10px 30px rgba(15, 118, 110, 0.08), inset 0 1px 0 rgba(255,255,255,0.85)',
-            // @ts-expect-error backdropFilter is valid on react-native-web
             backdropFilter: 'blur(22px) saturate(160%)',
           },
           style,

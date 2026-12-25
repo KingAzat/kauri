@@ -272,7 +272,7 @@ export function HomeScreen() {
       <View style={{ gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={type.sectionTitle}>Alertes budget</Text>
-          <Pressable onPress={() => router.push('/(tabs)/(budgets)')}>
+          <Pressable onPress={() => router.push('/budgets')}>
             <Text style={[type.subheadStrong, { color: brand.primary }]}>Voir budgets</Text>
           </Pressable>
         </View>
@@ -318,7 +318,7 @@ export function HomeScreen() {
       <View style={{ gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={type.sectionTitle}>Objectifs d’épargne</Text>
-          <Pressable onPress={() => router.push('/(tabs)/(budgets)')}>
+          <Pressable onPress={() => router.push('/budgets')}>
             <Text style={[type.subheadStrong, { color: brand.primary }]}>Gérer</Text>
           </Pressable>
         </View>
@@ -366,53 +366,97 @@ export function HomeScreen() {
       <View style={{ gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={type.sectionTitle}>Portefeuilles</Text>
-          <Pressable onPress={() => router.push('/(tabs)/(accounts)')}>
+          <Pressable onPress={() => router.push('/accounts')}>
             <Text style={[type.subheadStrong, { color: brand.primary }]}>Gérer</Text>
           </Pressable>
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: spacing.sm }}>
-          {accounts.map((acc) => (
-            <ScalePressable
-              key={acc.id}
-              onPress={() => router.push(`/account-form?id=${acc.id}`)}
-              style={{
-                minWidth: 152,
-                padding: spacing.smd,
-                borderRadius: radius.lg,
-                borderCurve: 'continuous',
-                backgroundColor: colors.secondarySurface,
-                boxShadow: shadows.card,
-                gap: spacing.sm,
-              }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                <View
-                  style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: radius.sm,
-                    borderCurve: 'continuous',
-                    backgroundColor: `${acc.color}22`,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <AppIcon name={acc.icon} size={16} color={acc.color} />
+        {isTablet ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {accounts.map((acc) => (
+              <ScalePressable
+                key={acc.id}
+                onPress={() => router.push(`/account-form?id=${acc.id}`)}
+                style={{
+                  flexBasis: '48%',
+                  flexGrow: 1,
+                  padding: spacing.smd,
+                  borderRadius: radius.lg,
+                  borderCurve: 'continuous',
+                  backgroundColor: colors.secondarySurface,
+                  boxShadow: shadows.card,
+                  gap: spacing.sm,
+                }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  <View
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: radius.sm,
+                      borderCurve: 'continuous',
+                      backgroundColor: `${acc.color}22`,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <AppIcon name={acc.icon} size={16} color={acc.color} />
+                  </View>
+                  <Text numberOfLines={1} style={[type.subheadStrong, { flex: 1 }]}>
+                    {acc.name}
+                  </Text>
                 </View>
-                <Text numberOfLines={1} style={[type.subheadStrong, { flex: 1 }]}>
-                  {acc.name}
-                </Text>
-              </View>
-              <AmountText
-                amount={acc.balance}
-                currency={settings.currency}
-                mode="neutral"
-                style={[type.amount, { fontSize: 15 }]}
-              />
-            </ScalePressable>
-          ))}
-        </ScrollView>
+                <AmountText
+                  amount={acc.balance}
+                  currency={settings.currency}
+                  mode="neutral"
+                  style={[type.amount, { fontSize: 15 }]}
+                />
+              </ScalePressable>
+            ))}
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: spacing.sm }}>
+            {accounts.map((acc) => (
+              <ScalePressable
+                key={acc.id}
+                onPress={() => router.push(`/account-form?id=${acc.id}`)}
+                style={{
+                  minWidth: 152,
+                  padding: spacing.smd,
+                  borderRadius: radius.lg,
+                  borderCurve: 'continuous',
+                  backgroundColor: colors.secondarySurface,
+                  boxShadow: shadows.card,
+                  gap: spacing.sm,
+                }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  <View
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: radius.sm,
+                      borderCurve: 'continuous',
+                      backgroundColor: `${acc.color}22`,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <AppIcon name={acc.icon} size={16} color={acc.color} />
+                  </View>
+                  <Text numberOfLines={1} style={[type.subheadStrong, { flex: 1 }]}>
+                    {acc.name}
+                  </Text>
+                </View>
+                <AmountText
+                  amount={acc.balance}
+                  currency={settings.currency}
+                  mode="neutral"
+                  style={[type.amount, { fontSize: 15 }]}
+                />
+              </ScalePressable>
+            ))}
+          </ScrollView>
+        )}
       </View>
     ) : null;
 
@@ -420,7 +464,7 @@ export function HomeScreen() {
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={type.sectionTitle}>Dernières opérations</Text>
-        <Pressable onPress={() => router.push('/(tabs)/(transactions)')}>
+        <Pressable onPress={() => router.push('/transactions')}>
           <Text style={[type.subheadStrong, { color: brand.primary }]}>Tout voir</Text>
         </Pressable>
       </View>

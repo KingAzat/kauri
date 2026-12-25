@@ -205,7 +205,7 @@ export async function loadDemoData(db: SQLiteDatabase) {
   const cashId = findAcc('esp');
   const waveId = findAcc('wave');
   const omId = findAcc('orange');
-  const bankId = findAcc('banq');
+  const bankId = findAcc('banc');
 
   const now = new Date();
   const curMonth = currentMonthKey();
