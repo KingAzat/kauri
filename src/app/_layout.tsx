@@ -2,8 +2,8 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
-import { AppState, useColorScheme } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LockScreen } from '@/components/lock-screen';
@@ -11,7 +11,8 @@ import { OnboardingSheet } from '@/components/onboarding-sheet';
 import { FinanceProvider, useFinanceData } from '@/hooks/use-finance-data';
 import { useSettings } from '@/hooks/use-settings';
 import { authenticateUser, isBiometricAvailable } from '@/services/biometrics';
-import { applyWebThemeVars } from '@/theme/colors';
+import { hasPinConfigured } from '@/services/pin-security';
+import { applyWebThemeVars, useResolvedColorScheme } from '@/theme/colors';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -19,8 +20,10 @@ function RootNavigator() {
   const { ready, initError } = useFinanceData();
   const [settings] = useSettings();
   const [locked, setLocked] = useState(false);
+  const [bioReady, setBioReady] = useState(false);
+  const initialLockCheckedRef = useRef(false);
 
-  const attemptUnlock = useCallback(async () => {
+  const attemptBiometricUnlock = useCallback(async () => {
     const ok = await authenticateUser();
     if (ok) setLocked(false);
   }, []);
@@ -32,16 +35,32 @@ function RootNavigator() {
   }, [ready, initError]);
 
   useEffect(() => {
-    if (!ready || !settings.biometricLock) return;
+    if (!ready) return;
     let mounted = true;
-    isBiometricAvailable().then((avail) => {
-      if (avail && mounted) {
-        setLocked(true);
-        attemptUnlock();
+
+    (async () => {
+      const [pinExists, bioAvail] = await Promise.all([
+        hasPinConfigured(),
+        isBiometricAvailable(),
+      ]);
+      if (!mounted) return;
+      setBioReady(bioAvail && settings.biometricLock);
+
+      // Lock only on cold launch, never immediately mid-session when the user enables PIN in Settings.
+      if (!initialLockCheckedRef.current) {
+        initialLockCheckedRef.current = true;
+        const shouldLock = (settings.pinEnabled && pinExists) || (settings.biometricLock && bioAvail);
+        if (shouldLock) {
+          setLocked(true);
+          if (settings.biometricLock && bioAvail) {
+            attemptBiometricUnlock();
+          }
+        }
       }
-    });
+    })();
+
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && settings.biometricLock) {
+      if (state === 'background' && (settings.pinEnabled || settings.biometricLock)) {
         setLocked(true);
       }
     });
@@ -49,25 +68,31 @@ function RootNavigator() {
       mounted = false;
       sub.remove();
     };
-  }, [ready, settings.biometricLock, attemptUnlock]);
+  }, [ready, settings.pinEnabled, settings.biometricLock, attemptBiometricUnlock]);
 
   if (ready && !settings.onboardingDone) {
     return <OnboardingSheet onDone={() => {}} />;
   }
 
   if (locked) {
-    return <LockScreen onUnlock={attemptUnlock} />;
+    return (
+      <LockScreen
+        showBiometric={bioReady}
+        onBiometricUnlock={attemptBiometricUnlock}
+        onPinUnlock={() => setLocked(false)}
+      />
+    );
   }
 
   return (
-    <Stack>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+    <Stack screenOptions={{ animation: 'fade_from_bottom' }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen
         name="voice"
         options={{
           presentation: 'formSheet',
           sheetGrabberVisible: true,
-          sheetAllowedDetents: [0.85, 1],
+          sheetAllowedDetents: [0.88, 1],
           title: 'Commande vocale',
         }}
       />
@@ -117,6 +142,13 @@ function RootNavigator() {
         }}
       />
       <Stack.Screen
+        name="pin-setup"
+        options={{
+          presentation: 'modal',
+          title: 'Sécurité PIN',
+        }}
+      />
+      <Stack.Screen
         name="settings"
         options={{
           presentation: 'modal',
@@ -134,25 +166,54 @@ function RootNavigator() {
   );
 }
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+function ThemedRoot() {
+  const scheme = useResolvedColorScheme();
 
   useEffect(() => {
     applyWebThemeVars(scheme);
   }, [scheme]);
 
-  // Apply synchronously on web first render to avoid flash of mismatched colors
   applyWebThemeVars(scheme);
 
+  const navTheme =
+    scheme === 'dark'
+      ? {
+          ...DarkTheme,
+          colors: {
+            ...DarkTheme.colors,
+            background: '#0B1117',
+            card: '#0F1620',
+            text: '#F8FAFC',
+            border: 'rgba(255,255,255,0.10)',
+            primary: '#2DD4BF',
+          },
+        }
+      : {
+          ...DefaultTheme,
+          colors: {
+            ...DefaultTheme.colors,
+            background: '#EAF4F4',
+            card: 'rgba(255,255,255,0.82)',
+            text: '#0F172A',
+            border: 'rgba(15,23,42,0.08)',
+            primary: '#0D7C73',
+          },
+        };
+
+  return (
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <FinanceProvider>
+        <RootNavigator />
+      </FinanceProvider>
+    </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <StatusBar style="auto" />
-        <FinanceProvider>
-          <RootNavigator />
-        </FinanceProvider>
-      </ThemeProvider>
+      <ThemedRoot />
     </GestureHandlerRootView>
   );
 }

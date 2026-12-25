@@ -1,10 +1,10 @@
 import { router, Tabs } from 'expo-router';
-import { Pressable, Text, View, useColorScheme } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { AdaptiveGlass } from '@/components/adaptive-glass';
 import { AppIcon } from '@/components/app-icon';
 import { useResponsive } from '@/components/responsive-container';
-import { colors, radius, spacing, useBrandColors } from '@/theme';
+import { colors, radius, spacing, useBrandColors, useResolvedColorScheme } from '@/theme';
 
 export const unstable_settings = {
   initialRouteName: '(home)',
@@ -21,7 +21,7 @@ const NAV_ITEMS = [
 type MinimalTabState = { index: number; routes: { key: string; name: string }[] };
 
 function WebSidebar({ state }: { state: MinimalTabState }) {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const activeRouteName = state.routes[state.index]?.name ?? '(home)';
 
@@ -103,7 +103,7 @@ function WebSidebar({ state }: { state: MinimalTabState }) {
 }
 
 function WebDock({ state }: { state: MinimalTabState }) {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const activeRouteName = state.routes[state.index]?.name ?? '(home)';
 

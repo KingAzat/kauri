@@ -27,7 +27,7 @@ import {
 } from '@/db/repositories/transactions-repo';
 import { useFinanceData } from '@/hooks/use-finance-data';
 import { useSettings } from '@/hooks/use-settings';
-import { colors, radius, spacing, type, useBrandColors } from '@/theme';
+import { colors, radius, spacing, type, useBrandColors, useResolvedColorScheme } from '@/theme';
 import { currentMonthKey, formatDayHeading, formatMonthLabel, shiftMonthKey } from '@/utils/date';
 
 interface TxSection {
@@ -45,7 +45,7 @@ const TYPE_FILTERS: { id: TxType | 'all'; label: string }[] = [
 ];
 
 export function TransactionsScreen({ searchQuery }: { searchQuery: string }) {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const { maxWidth, horizontalPadding } = useResponsive();
   const [settings] = useSettings();

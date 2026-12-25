@@ -9,15 +9,16 @@ import { AppIcon } from '@/components/app-icon';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { EmptyState } from '@/components/empty-state';
+import { FadeInSection } from '@/components/fade-in-section';
 import { ResponsiveContainer } from '@/components/responsive-container';
 import { ScalePressable } from '@/components/scale-pressable';
 import { ACCOUNT_TYPE_LABELS } from '@/constants';
 import { useFinanceData } from '@/hooks/use-finance-data';
 import { useSettings } from '@/hooks/use-settings';
-import { colors, radius, spacing, type, useBrandColors } from '@/theme';
+import { colors, radius, spacing, type, useBrandColors, useResolvedColorScheme } from '@/theme';
 
 export function AccountsScreen() {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const [settings, updateSettings] = useSettings();
   const { allAccounts } = useFinanceData();
@@ -34,7 +35,8 @@ export function AccountsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingVertical: spacing.md, paddingBottom: spacing.xxl + 56 }}>
         <ResponsiveContainer style={{ gap: spacing.md }}>
-          <AdaptiveGlass cornerRadius={radius.xl} style={{ padding: spacing.md + 4, gap: spacing.sm }}>
+          <FadeInSection delay={0}>
+            <AdaptiveGlass cornerRadius={radius.xl} style={{ padding: spacing.md + 4, gap: spacing.sm }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={type.subhead}>Patrimoine liquide disponible</Text>
               <ScalePressable
@@ -75,6 +77,7 @@ export function AccountsScreen() {
               />
             </View>
           </AdaptiveGlass>
+          </FadeInSection>
 
           {activeAccounts.length === 0 ? (
             <Card>

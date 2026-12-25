@@ -25,18 +25,19 @@ import {
 } from '@/db/backup';
 import { loadDemoDataNow, resetAllData } from '@/db/client';
 import { useFinanceData } from '@/hooks/use-finance-data';
-import { useSettings } from '@/hooks/use-settings';
+import { useSettings, type ThemeMode } from '@/hooks/use-settings';
 import { isBiometricAvailable } from '@/services/biometrics';
+import { hasPinConfigured } from '@/services/pin-security';
 import {
   scheduleDailyExpenseReminder,
   sendTestNotification,
 } from '@/services/notifications';
 import { clearGeminiApiKey, getGeminiApiKey, setGeminiApiKey } from '@/services/secure-keys';
 import { testGeminiConnection } from '@/services/voice/gemini-provider';
-import { colors, radius, spacing, type, useBrandColors } from '@/theme';
+import { colors, radius, spacing, type, useBrandColors, useResolvedColorScheme } from '@/theme';
 
 export function SettingsScreen() {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const [settings, updateSettings] = useSettings();
   const { accounts, refresh } = useFinanceData();
@@ -47,6 +48,7 @@ export function SettingsScreen() {
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [notifResult, setNotifResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [bioAvailable, setBioAvailable] = useState(false);
+  const [pinConfigured, setPinConfigured] = useState(false);
   const [restoreJson, setRestoreJson] = useState('');
   const [showRestore, setShowRestore] = useState(false);
   const [busyExport, setBusyExport] = useState(false);
@@ -59,7 +61,24 @@ export function SettingsScreen() {
       }
     });
     isBiometricAvailable().then(setBioAvailable);
-  }, []);
+    hasPinConfigured().then(setPinConfigured);
+  }, [settings.pinEnabled]);
+
+  const handleTogglePin = (enabled: boolean) => {
+    if (enabled) {
+      router.push('/pin-setup?mode=enable');
+    } else {
+      router.push('/pin-setup?mode=disable');
+    }
+  };
+
+  const handleToggleBiometric = (enabled: boolean) => {
+    if (enabled && !pinConfigured) {
+      router.push('/pin-setup?mode=enable&enableBiometric=1');
+      return;
+    }
+    updateSettings({ biometricLock: enabled });
+  };
 
   const handleToggleDailyReminder = async (enabled: boolean) => {
     const ok = await scheduleDailyExpenseReminder(
@@ -226,11 +245,54 @@ export function SettingsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingVertical: spacing.md, paddingBottom: spacing.xxl + 24 }}>
         <ResponsiveContainer style={{ gap: spacing.md }}>
+          {/* Apparence */}
+          <Card style={{ gap: spacing.sm }}>
+            <Text style={type.sectionTitle}>Apparence</Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                backgroundColor: colors.tertiarySurface,
+                borderRadius: radius.md,
+                padding: 3,
+              }}>
+              {(
+                [
+                  { id: 'light', label: 'Clair' },
+                  { id: 'dark', label: 'Sombre' },
+                  { id: 'system', label: 'Système' },
+                ] as { id: ThemeMode; label: string }[]
+              ).map((opt) => {
+                const active = settings.themeMode === opt.id;
+                return (
+                  <Pressable
+                    key={opt.id}
+                    onPress={() => updateSettings({ themeMode: opt.id })}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 8,
+                      borderRadius: radius.sm + 1,
+                      alignItems: 'center',
+                      backgroundColor: active ? colors.secondarySurface : 'transparent',
+                    }}>
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontWeight: '600',
+                        color: active ? colors.label : colors.secondaryLabel,
+                      }}>
+                      {opt.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Card>
+
           {/* Profil & Sécurité */}
           <Card style={{ gap: spacing.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
               <AppIcon name="shield.fill" size={18} color={brand.primary} />
-              <Text style={type.sectionTitle}>Profil & confidentialité</Text>
+              <Text style={type.sectionTitle}>Profil & sécurité</Text>
             </View>
             <TextInput
               value={settings.userName}
@@ -258,17 +320,40 @@ export function SettingsScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flex: 1, paddingRight: spacing.sm }}>
+                <Text style={type.bodyMedium}>Code PIN (4 chiffres)</Text>
+                <Text style={type.caption}>
+                  {settings.pinEnabled && pinConfigured
+                    ? 'Code PIN actif à l’ouverture'
+                    : 'Protège l’accès à vos finances'}
+                </Text>
+              </View>
+              <Switch
+                value={settings.pinEnabled && pinConfigured}
+                onValueChange={handleTogglePin}
+              />
+            </View>
+            {settings.pinEnabled && pinConfigured ? (
+              <Button
+                title="Changer le code PIN"
+                variant="secondary"
+                size="sm"
+                icon="lock.fill"
+                onPress={() => router.push('/pin-setup?mode=change')}
+              />
+            ) : null}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flex: 1, paddingRight: spacing.sm }}>
                 <Text style={type.bodyMedium}>Verrouillage biométrique</Text>
                 <Text style={type.caption}>
                   {bioAvailable
-                    ? 'Protéger l’accès avec Face ID / Empreinte'
-                    : 'Non disponible sur cet appareil / navigateur'}
+                    ? 'Face ID / Empreinte + code PIN de secours'
+                    : 'Non disponible sur cet appareil (utilisez le code PIN)'}
                 </Text>
               </View>
               <Switch
                 disabled={!bioAvailable}
                 value={settings.biometricLock && bioAvailable}
-                onValueChange={(v) => updateSettings({ biometricLock: v })}
+                onValueChange={handleToggleBiometric}
               />
             </View>
           </Card>

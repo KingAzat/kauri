@@ -8,14 +8,18 @@ import {
   type VoiceMode,
 } from '@/constants';
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export interface AppSettings {
   currency: CurrencyCode;
   voiceMode: VoiceMode;
   geminiModel: string;
   defaultAccountId: number | null;
   userName: string;
+  themeMode: ThemeMode;
   privacyMode: boolean;
   biometricLock: boolean;
+  pinEnabled: boolean;
   onboardingDone: boolean;
   dailyReminderEnabled: boolean;
   dailyReminderHour: number;
@@ -29,8 +33,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   geminiModel: DEFAULT_GEMINI_MODEL,
   defaultAccountId: null,
   userName: '',
+  themeMode: 'system',
   privacyMode: false,
   biometricLock: false,
+  pinEnabled: false,
   onboardingDone: false,
   dailyReminderEnabled: false,
   dailyReminderHour: 20,

@@ -17,6 +17,7 @@ import { AmountText } from '@/components/amount-text';
 import { AppIcon } from '@/components/app-icon';
 import { Card } from '@/components/card';
 import { EmptyState } from '@/components/empty-state';
+import { FadeInSection } from '@/components/fade-in-section';
 import { ProgressBar } from '@/components/progress-bar';
 import { ResponsiveContainer, useResponsive } from '@/components/responsive-container';
 import { ScalePressable } from '@/components/scale-pressable';
@@ -27,12 +28,12 @@ import { getMonthTotals, type MonthTotals } from '@/db/repositories/stats-repo';
 import { listTransactions, type TransactionRow } from '@/db/repositories/transactions-repo';
 import { useFinanceData } from '@/hooks/use-finance-data';
 import { useSettings } from '@/hooks/use-settings';
-import { colors, radius, shadows, spacing, type, useBrandColors } from '@/theme';
+import { colors, radius, shadows, spacing, type, useBrandColors, useResolvedColorScheme } from '@/theme';
 import { formatMoney } from '@/utils/currency';
 import { currentMonthKey, formatMonthLabel } from '@/utils/date';
 
 export function HomeScreen() {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const { isTablet } = useResponsive();
   const [settings, updateSettings] = useSettings();
@@ -112,12 +113,13 @@ export function HomeScreen() {
   }
 
   const heroCard = (
-    <AdaptiveGlass
-      cornerRadius={radius.xl}
-      style={{
-        padding: spacing.md + 4,
-        gap: spacing.md,
-      }}>
+    <FadeInSection delay={0}>
+      <AdaptiveGlass
+        cornerRadius={radius.xl}
+        style={{
+          padding: spacing.md + 4,
+          gap: spacing.md,
+        }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <View style={{ gap: 4, flex: 1 }}>
           <Text style={type.subhead}>
@@ -265,6 +267,7 @@ export function HomeScreen() {
         </ScalePressable>
       </View>
     </AdaptiveGlass>
+    </FadeInSection>
   );
 
   const alertsSection =
@@ -461,7 +464,7 @@ export function HomeScreen() {
     ) : null;
 
   const recentSection = (
-    <View style={{ gap: spacing.sm }}>
+    <FadeInSection delay={110} style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={type.sectionTitle}>Dernières opérations</Text>
         <Pressable onPress={() => router.push('/transactions')}>
@@ -495,7 +498,7 @@ export function HomeScreen() {
           ))
         )}
       </Card>
-    </View>
+    </FadeInSection>
   );
 
   return (

@@ -9,12 +9,11 @@ import {
   AccessibilityInfo,
   Platform,
   View,
-  useColorScheme,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
-import { colors, radius, shadows } from '@/theme';
+import { colors, radius, shadows, useResolvedColorScheme } from '@/theme';
 
 function checkGlassSupport(): boolean {
   if (Platform.OS !== 'ios') return false;
@@ -30,7 +29,7 @@ export function AdaptiveGlass({
   style,
   tintColor,
   isInteractive = false,
-  intensity = 65,
+  intensity = 75,
   cornerRadius = radius.xl,
   solidFallbackColor,
 }: {
@@ -42,7 +41,7 @@ export function AdaptiveGlass({
   cornerRadius?: number;
   solidFallbackColor?: string;
 }) {
-  const scheme = useColorScheme();
+  const scheme = useResolvedColorScheme();
   const isDark = scheme === 'dark';
   const [reduceTransparency, setReduceTransparency] = useState(false);
 
@@ -97,11 +96,11 @@ export function AdaptiveGlass({
     );
   }
 
-  // Cross-platform frosted glass fallback (Web backdrop blur + Android/older iOS BlurView)
-  const borderColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.68)';
+  // Crisp luminous specular Liquid Glass fallback on Web & Android (highly visible in BOTH Light and Dark mode!)
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.92)';
   const surfaceBg =
     tintColor ??
-    (isDark ? 'rgba(24, 24, 30, 0.72)' : 'rgba(255, 255, 255, 0.74)');
+    (isDark ? 'rgba(20, 29, 38, 0.68)' : 'rgba(255, 255, 255, 0.50)');
 
   if (Platform.OS === 'web') {
     return (
@@ -110,13 +109,16 @@ export function AdaptiveGlass({
           {
             borderRadius: cornerRadius,
             backgroundColor: surfaceBg,
+            backgroundImage: isDark
+              ? 'linear-gradient(155deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 48%, rgba(45,212,191,0.04) 100%)'
+              : 'linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.44) 45%, rgba(204,251,241,0.28) 100%)',
             borderWidth: 1,
             borderColor,
             boxShadow: isDark
-              ? '0 8px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255,255,255,0.10)'
-              : '0 10px 30px rgba(15, 118, 110, 0.08), inset 0 1px 0 rgba(255,255,255,0.85)',
-            backdropFilter: 'blur(22px) saturate(160%)',
-          },
+              ? '0 10px 32px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(0,0,0,0.22)'
+              : '0 12px 34px rgba(13, 124, 115, 0.12), 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1.5px 0 rgba(255,255,255,0.98), inset 0 -1px 0 rgba(13,124,115,0.06)',
+            backdropFilter: 'blur(26px) saturate(190%)',
+          } as ViewStyle,
           style,
         ]}>
         {children}
@@ -126,18 +128,18 @@ export function AdaptiveGlass({
 
   return (
     <View
-      style={[
-        {
-          borderRadius: cornerRadius,
-          borderCurve: 'continuous',
-          overflow: 'hidden',
-          borderWidth: 1,
-          borderColor,
-          boxShadow: shadows.raised,
-        },
-      ]}>
+      style={{
+        borderRadius: cornerRadius,
+        borderCurve: 'continuous',
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor,
+        boxShadow: isDark
+          ? '0 8px 24px rgba(0, 0, 0, 0.36)'
+          : '0 10px 28px rgba(13, 124, 115, 0.13), 0 2px 6px rgba(15, 23, 42, 0.05)',
+      }}>
       <BlurView
-        tint={isDark ? 'systemMaterialDark' : 'systemMaterialLight'}
+        tint={isDark ? 'systemMaterialDark' : 'systemChromeMaterialLight'}
         intensity={intensity}
         style={[
           {

@@ -14,16 +14,18 @@ export const DEFAULT_SETTINGS: AppSettings = {
   geminiModel: DEFAULT_GEMINI_MODEL,
   defaultAccountId: null,
   userName: '',
+  themeMode: 'light', // Preview web defaults to crisp luminous Light Mode showcasing Liquid Glass!
   privacyMode: false,
   biometricLock: false,
-  onboardingDone: true, // Web preview opens directly onto the populated live dashboard
+  pinEnabled: false,
+  onboardingDone: true,
   dailyReminderEnabled: false,
   dailyReminderHour: 20,
   dailyReminderMinute: 0,
   budgetAlertsEnabled: true,
 };
 
-const KEY = 'kauri_settings_v1';
+const KEY = 'kauri_settings_v2';
 const listeners = new Set<() => void>();
 let cachedRaw: string | null | undefined;
 let cachedObj: AppSettings = DEFAULT_SETTINGS;

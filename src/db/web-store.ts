@@ -89,7 +89,7 @@ export interface WebStoreData {
   savings_goals: WebSavingsGoal[];
 }
 
-const STORAGE_KEY = 'kauri_web_db_v4';
+const STORAGE_KEY = 'kauri_web_db_v5';
 
 function createBaseData(currency: CurrencyCode = DEFAULT_CURRENCY, withDemo = false): WebStoreData {
   const now = nowIsoLocal();
@@ -289,7 +289,7 @@ export function getWebStore(): WebStoreData {
       // ignore corrupted storage
     }
   }
-  memoryStore = createBaseData(DEFAULT_CURRENCY, true);
+  memoryStore = createBaseData(DEFAULT_CURRENCY, false);
   saveWebStore(memoryStore);
   return memoryStore;
 }

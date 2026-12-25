@@ -1,16 +1,18 @@
 import { Color } from 'expo-router';
 import { Platform, useColorScheme } from 'react-native';
 
+import { useSettings } from '@/hooks/use-settings';
+
 export const WEB_PALETTES = {
   light: {
     label: '#0F172A',
     secondaryLabel: '#475569',
-    tertiaryLabel: '#94A3B8',
-    separator: '#E2E8F0',
-    systemBackground: '#FFFFFF',
-    groupedBackground: '#F1F5F9',
-    secondarySurface: '#FFFFFF',
-    tertiarySurface: '#E2E8F0',
+    tertiaryLabel: '#64748B',
+    separator: 'rgba(15, 23, 42, 0.10)',
+    systemBackground: '#F4F9F9',
+    groupedBackground: '#EBF4F4',
+    secondarySurface: 'rgba(255, 255, 255, 0.78)',
+    tertiarySurface: 'rgba(15, 23, 42, 0.065)',
     tint: '#0F766E',
   },
   dark: {
@@ -44,6 +46,14 @@ export function applyWebThemeVars(scheme: 'light' | 'dark') {
   document.body.style.color = p.label;
 }
 
+export function useResolvedColorScheme(): 'light' | 'dark' {
+  const system = useColorScheme();
+  const [settings] = useSettings();
+  if (settings.themeMode === 'light') return 'light';
+  if (settings.themeMode === 'dark') return 'dark';
+  return system === 'dark' ? 'dark' : 'light';
+}
+
 export const colors = {
   label: Platform.select({
     ios: Color.ios.label,
@@ -60,37 +70,37 @@ export const colors = {
   tertiaryLabel: Platform.select({
     ios: Color.ios.tertiaryLabel,
     android: Color.android.dynamic.outline,
-    web: 'var(--kauri-tertiary-label, #94A3B8)',
-    default: '#94A3B8',
+    web: 'var(--kauri-tertiary-label, #64748B)',
+    default: '#64748B',
   })!,
   separator: Platform.select({
     ios: Color.ios.separator,
     android: Color.android.dynamic.outlineVariant,
-    web: 'var(--kauri-separator, #E2E8F0)',
+    web: 'var(--kauri-separator, rgba(15, 23, 42, 0.10))',
     default: '#E2E8F0',
   })!,
   systemBackground: Platform.select({
     ios: Color.ios.systemBackground,
     android: Color.android.dynamic.surface,
-    web: 'var(--kauri-system-bg, #FFFFFF)',
-    default: '#FFFFFF',
+    web: 'var(--kauri-system-bg, #F4F9F9)',
+    default: '#F4F9F9',
   })!,
   groupedBackground: Platform.select({
     ios: Color.ios.systemGroupedBackground,
     android: Color.android.dynamic.surfaceContainerLowest,
-    web: 'var(--kauri-grouped-bg, #F1F5F9)',
-    default: '#F1F5F9',
+    web: 'var(--kauri-grouped-bg, #EBF4F4)',
+    default: '#EBF4F4',
   })!,
   secondarySurface: Platform.select({
     ios: Color.ios.secondarySystemGroupedBackground,
     android: Color.android.dynamic.surfaceContainerLow,
-    web: 'var(--kauri-secondary-surface, #FFFFFF)',
+    web: 'var(--kauri-secondary-surface, rgba(255, 255, 255, 0.78))',
     default: '#FFFFFF',
   })!,
   tertiarySurface: Platform.select({
     ios: Color.ios.tertiarySystemFill,
     android: Color.android.dynamic.surfaceVariant,
-    web: 'var(--kauri-tertiary-surface, #E2E8F0)',
+    web: 'var(--kauri-tertiary-surface, rgba(15, 23, 42, 0.065))',
     default: '#E2E8F0',
   })!,
   tint: Platform.select({
@@ -104,38 +114,38 @@ export const colors = {
 
 const brandPalette = {
   light: {
-    primary: '#0F766E',
-    primarySoft: '#CCFBF1',
+    primary: '#0D7C73',
+    primarySoft: 'rgba(13, 124, 115, 0.13)',
     primaryText: '#FFFFFF',
-    income: '#0F9D6E',
-    incomeSoft: '#DCFCE7',
-    expense: '#D9383A',
-    expenseSoft: '#FEE2E2',
+    income: '#059669',
+    incomeSoft: 'rgba(5, 150, 105, 0.13)',
+    expense: '#DC2626',
+    expenseSoft: 'rgba(220, 38, 38, 0.12)',
     transfer: '#2563EB',
-    transferSoft: '#DBEAFE',
+    transferSoft: 'rgba(37, 99, 235, 0.12)',
     warning: '#D97706',
-    warningSoft: '#FEF3C7',
-    cardBorder: '#E2E8F0',
-    chartTrack: '#E2E8F0',
+    warningSoft: 'rgba(217, 119, 6, 0.14)',
+    cardBorder: 'rgba(255, 255, 255, 0.90)',
+    chartTrack: 'rgba(15, 23, 42, 0.09)',
   },
   dark: {
     primary: '#2DD4BF',
-    primarySoft: '#134E4A',
+    primarySoft: 'rgba(45, 212, 191, 0.18)',
     primaryText: '#042F2E',
     income: '#34D399',
-    incomeSoft: '#064E3B',
+    incomeSoft: 'rgba(52, 211, 153, 0.16)',
     expense: '#F87171',
-    expenseSoft: '#7F1D1D',
+    expenseSoft: 'rgba(248, 113, 113, 0.16)',
     transfer: '#60A5FA',
-    transferSoft: '#1E3A8A',
+    transferSoft: 'rgba(96, 165, 250, 0.16)',
     warning: '#FBBF24',
-    warningSoft: '#78350F',
-    cardBorder: '#273240',
-    chartTrack: '#263241',
+    warningSoft: 'rgba(251, 191, 36, 0.16)',
+    cardBorder: 'rgba(255, 255, 255, 0.12)',
+    chartTrack: 'rgba(255, 255, 255, 0.10)',
   },
 } as const;
 
 export function useBrandColors() {
-  const scheme = useColorScheme();
-  return brandPalette[scheme === 'dark' ? 'dark' : 'light'];
+  const scheme = useResolvedColorScheme();
+  return brandPalette[scheme];
 }

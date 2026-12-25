@@ -33,12 +33,12 @@ import {
 import { useFinanceData } from '@/hooks/use-finance-data';
 import { useSettings } from '@/hooks/use-settings';
 import { computeFinancialHealth, type FinancialHealthReport } from '@/services/financial-health';
-import { colors, radius, spacing, type, useBrandColors } from '@/theme';
+import { colors, radius, spacing, type, useBrandColors, useResolvedColorScheme } from '@/theme';
 import { formatMoney } from '@/utils/currency';
 import { currentMonthKey, daysInMonth, formatMonthLabel, shiftMonthKey } from '@/utils/date';
 
 export function StatsScreen() {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const { isTablet, contentWidth } = useResponsive();
   const [settings] = useSettings();

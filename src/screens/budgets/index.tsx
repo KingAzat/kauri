@@ -39,12 +39,12 @@ import {
 import { useFinanceData } from '@/hooks/use-finance-data';
 import { useSettings } from '@/hooks/use-settings';
 import { monthlyNeededForGoal } from '@/services/financial-health';
-import { colors, radius, spacing, type, useBrandColors } from '@/theme';
+import { colors, radius, spacing, type, useBrandColors, useResolvedColorScheme } from '@/theme';
 import { formatMoney } from '@/utils/currency';
 import { currentMonthKey, formatMonthLabel, formatShortDate, shiftMonthKey } from '@/utils/date';
 
 export function BudgetsScreen() {
-  useColorScheme();
+  useResolvedColorScheme();
   const brand = useBrandColors();
   const [settings] = useSettings();
   const { ready, revision, refresh } = useFinanceData();

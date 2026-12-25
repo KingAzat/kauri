@@ -1,13 +1,35 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 
-import { colors, radius, spacing, type, useBrandColors } from '@/theme';
+import { verifyStoredPin } from '@/services/pin-security';
+import { colors, radius, spacing, useBrandColors } from '@/theme';
 import { AdaptiveGlass } from './adaptive-glass';
 import { AmbientBackdrop } from './ambient-backdrop';
 import { AppIcon } from './app-icon';
-import { Button } from './button';
+import { PinPad } from './pin-pad';
 
-export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
+export function LockScreen({
+  showBiometric,
+  onBiometricUnlock,
+  onPinUnlock,
+}: {
+  showBiometric: boolean;
+  onBiometricUnlock: () => void;
+  onPinUnlock: () => void;
+}) {
   const brand = useBrandColors();
+  const [error, setError] = useState<string | null>(null);
+
+  const handlePinComplete = async (pin: string) => {
+    setError(null);
+    const ok = await verifyStoredPin(pin);
+    if (ok) {
+      onPinUnlock();
+      return true;
+    }
+    setError('Code PIN incorrect. Réessayez.');
+    return false;
+  };
 
   return (
     <View
@@ -23,32 +45,30 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
         cornerRadius={radius.xl}
         style={{
           width: '100%',
-          maxWidth: 360,
-          padding: spacing.xl,
+          maxWidth: 380,
+          paddingVertical: spacing.xl,
+          paddingHorizontal: spacing.lg,
           alignItems: 'center',
           gap: spacing.md,
         }}>
         <View
           style={{
-            width: 68,
-            height: 68,
+            width: 58,
+            height: 58,
             borderRadius: radius.full,
             backgroundColor: brand.primarySoft,
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <AppIcon name="lock.fill" size={30} color={brand.primary} />
+          <AppIcon name="lock.fill" size={26} color={brand.primary} />
         </View>
-        <Text style={[type.title, { textAlign: 'center' }]}>Kauri verrouillé</Text>
-        <Text style={[type.subhead, { textAlign: 'center' }]}>
-          Authentifiez-vous pour accéder à vos soldes et transactions.
-        </Text>
-        <Button
-          title="Déverrouiller"
-          icon="lock.open.fill"
-          size="lg"
-          style={{ alignSelf: 'stretch', marginTop: spacing.xs }}
-          onPress={onUnlock}
+        <PinPad
+          title="Kauri verrouillé"
+          subtitle="Entrez votre code PIN à 4 chiffres"
+          errorMessage={error}
+          showBiometric={showBiometric}
+          onBiometricPress={onBiometricUnlock}
+          onComplete={handlePinComplete}
         />
       </AdaptiveGlass>
     </View>

@@ -1,47 +1,80 @@
-import { Platform, StyleSheet, View, useColorScheme } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+
+import { useResolvedColorScheme } from '@/theme';
 
 /**
- * Subtle ambient radial light blobs placed behind scrollable Liquid Glass surfaces
- * so translucency & specular rim highlights read with real depth without hurting legibility.
+ * Luminous ambient background light shapes placed behind Liquid Glass surfaces.
+ * In Light Mode, soft aqua/emerald/sky orbs make translucent frosted white glass pop
+ * with genuine depth and color refraction while keeping text contrast razor sharp.
  */
 export function AmbientBackdrop() {
-  const scheme = useColorScheme();
+  const scheme = useResolvedColorScheme();
   const isDark = scheme === 'dark';
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        {
+          backgroundColor: isDark ? '#0B1117' : '#EAF4F4',
+          overflow: 'hidden',
+        },
+      ]}>
+      {/* Top-right emerald-teal orb */}
       <View
         style={{
           position: 'absolute',
-          top: -90,
-          right: -70,
-          width: 300,
-          height: 300,
-          borderRadius: 150,
-          backgroundColor: isDark ? 'rgba(45, 212, 191, 0.14)' : 'rgba(15, 118, 110, 0.13)',
-          ...(Platform.OS === 'web'
-            ? {
-                filter: 'blur(64px)',
-              }
-            : {}),
+          top: -80,
+          right: -60,
+          width: 360,
+          height: 360,
+          borderRadius: 180,
+          backgroundColor: isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(20, 184, 166, 0.28)',
+          ...(Platform.OS === 'web' ? { filter: 'blur(72px)' } : {}),
         }}
       />
+      {/* Upper-left sky-blue orb */}
       <View
         style={{
           position: 'absolute',
-          top: 90,
-          left: -100,
-          width: 260,
-          height: 260,
-          borderRadius: 130,
-          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(14, 165, 233, 0.10)',
-          ...(Platform.OS === 'web'
-            ? {
-                filter: 'blur(68px)',
-              }
-            : {}),
+          top: 70,
+          left: -90,
+          width: 320,
+          height: 320,
+          borderRadius: 160,
+          backgroundColor: isDark ? 'rgba(59, 130, 246, 0.14)' : 'rgba(56, 189, 248, 0.26)',
+          ...(Platform.OS === 'web' ? { filter: 'blur(76px)' } : {}),
         }}
       />
+      {/* Lower-center mint/indigo accent orb */}
+      <View
+        style={{
+          position: 'absolute',
+          bottom: -110,
+          right: '24%',
+          width: 340,
+          height: 340,
+          borderRadius: 170,
+          backgroundColor: isDark ? 'rgba(16, 185, 129, 0.11)' : 'rgba(110, 231, 183, 0.24)',
+          ...(Platform.OS === 'web' ? { filter: 'blur(82px)' } : {}),
+        }}
+      />
+      {/* Soft top-left lavender-blue highlight for richer Light Mode glass refraction */}
+      {!isDark ? (
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 120,
+            left: '12%',
+            width: 240,
+            height: 240,
+            borderRadius: 120,
+            backgroundColor: 'rgba(129, 140, 248, 0.14)',
+            ...(Platform.OS === 'web' ? { filter: 'blur(74px)' } : {}),
+          }}
+        />
+      ) : null}
     </View>
   );
 }

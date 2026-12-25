@@ -8,15 +8,24 @@ import {
   ScrollView,
   Text,
   TextInput,
-  useColorScheme,
   View,
 } from 'react-native';
+import Animated, {
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { AdaptiveGlass } from '@/components/adaptive-glass';
 import { AmbientBackdrop } from '@/components/ambient-backdrop';
 import { AppIcon } from '@/components/app-icon';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { FadeInSection } from '@/components/fade-in-section';
 import { ResponsiveContainer } from '@/components/responsive-container';
 import { ScalePressable } from '@/components/scale-pressable';
 import { createTransactionsBatch } from '@/db/repositories/transactions-repo';
@@ -44,11 +53,40 @@ function formatDuration(ms: number): string {
 }
 
 export function VoiceScreen() {
-  useColorScheme();
   const brand = useBrandColors();
+  const reduced = useReducedMotion();
   const [settings] = useSettings();
   const { accounts, categories, refresh } = useFinanceData();
   const recorder = useVoiceRecorder();
+  const pulseScale = useSharedValue(1);
+  const pulseOpacity = useSharedValue(0);
+
+  useEffect(() => {
+    if (recorder.isRecording && !reduced) {
+      pulseScale.set(
+        withRepeat(
+          withTiming(1.36, { duration: 1100, easing: Easing.out(Easing.ease), reduceMotion: ReduceMotion.System }),
+          -1,
+          false
+        )
+      );
+      pulseOpacity.set(
+        withRepeat(
+          withTiming(0, { duration: 1100, easing: Easing.out(Easing.ease), reduceMotion: ReduceMotion.System }),
+          -1,
+          false
+        )
+      );
+    } else {
+      pulseScale.set(1);
+      pulseOpacity.set(0);
+    }
+  }, [pulseOpacity, pulseScale, recorder.isRecording, reduced]);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseScale.get() }],
+    opacity: recorder.isRecording ? Math.max(0.05, pulseOpacity.get() + 0.4) : 0,
+  }));
 
   const [hasApiKey, setHasApiKey] = useState(false);
   const [textInput, setTextInput] = useState('');
@@ -216,34 +254,50 @@ export function VoiceScreen() {
             </Pressable>
           </View>
 
-          <AdaptiveGlass
-            cornerRadius={radius.xl}
-            style={{ alignItems: 'center', gap: spacing.smd, paddingVertical: spacing.lg, paddingHorizontal: spacing.md }}>
-            <ScalePressable
-              haptic
-              accessibilityLabel={recorder.isRecording ? 'Arrêter' : 'Parler'}
-              disabled={processing}
-              onPress={handleMicPress}
-              style={{
-                width: 96,
-                height: 96,
-                borderRadius: radius.full,
-                backgroundColor: recorder.isRecording ? brand.expense : brand.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: processing ? 0.55 : 1,
-                transform: [{ scale: recorder.isRecording ? 1.06 : 1 }],
-              }}>
-              {processing ? (
-                <ActivityIndicator color="#FFFFFF" size="large" />
-              ) : (
-                <AppIcon
-                  name={recorder.isRecording ? 'stop.fill' : 'mic.fill'}
-                  size={38}
-                  color="#FFFFFF"
+          <FadeInSection delay={40}>
+            <AdaptiveGlass
+              cornerRadius={radius.xl}
+              style={{ alignItems: 'center', gap: spacing.smd, paddingVertical: spacing.lg, paddingHorizontal: spacing.md }}>
+              <View style={{ width: 120, height: 120, alignItems: 'center', justifyContent: 'center' }}>
+                <Animated.View
+                  pointerEvents="none"
+                  style={[
+                    {
+                      position: 'absolute',
+                      width: 96,
+                      height: 96,
+                      borderRadius: radius.full,
+                      backgroundColor: brand.expense,
+                    },
+                    pulseStyle,
+                  ]}
                 />
-              )}
-            </ScalePressable>
+                <ScalePressable
+                  haptic
+                  accessibilityLabel={recorder.isRecording ? 'Arrêter' : 'Parler'}
+                  disabled={processing}
+                  onPress={handleMicPress}
+                  style={{
+                    width: 96,
+                    height: 96,
+                    borderRadius: radius.full,
+                    backgroundColor: recorder.isRecording ? brand.expense : brand.primary,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: processing ? 0.55 : 1,
+                    transform: [{ scale: recorder.isRecording ? 1.05 : 1 }],
+                  }}>
+                  {processing ? (
+                    <ActivityIndicator color="#FFFFFF" size="large" />
+                  ) : (
+                    <AppIcon
+                      name={recorder.isRecording ? 'stop.fill' : 'mic.fill'}
+                      size={38}
+                      color="#FFFFFF"
+                    />
+                  )}
+                </ScalePressable>
+              </View>
 
             <Text style={[type.sectionTitle, { textAlign: 'center' }]}>
               {processing
@@ -265,6 +319,7 @@ export function VoiceScreen() {
               </Text>
             ) : null}
           </AdaptiveGlass>
+          </FadeInSection>
 
           <Card style={{ gap: spacing.sm }}>
             <Text style={type.subheadStrong}>Écrire ou dicter via le clavier</Text>

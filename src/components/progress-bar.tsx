@@ -1,6 +1,16 @@
+import { useEffect } from 'react';
 import { View } from 'react-native';
+import Animated, {
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { radius, useBrandColors } from '@/theme';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 export function ProgressBar({
   ratio,
@@ -15,6 +25,22 @@ export function ProgressBar({
 }) {
   const brand = useBrandColors();
   const clamped = Math.max(0, Math.min(1, ratio));
+  const progress = useSharedValue(clamped);
+
+  useEffect(() => {
+    progress.set(
+      withTiming(clamped, {
+        duration: 420,
+        easing: EASE_OUT,
+        reduceMotion: ReduceMotion.System,
+      })
+    );
+  }, [clamped, progress]);
+
+  const fillStyle = useAnimatedStyle(() => ({
+    width: `${progress.get() * 100}%`,
+  }));
+
   const fill =
     color ??
     (status === 'exceeded'
@@ -31,13 +57,18 @@ export function ProgressBar({
         backgroundColor: brand.chartTrack,
         overflow: 'hidden',
       }}>
-      <View
-        style={{
-          height: '100%',
-          width: `${clamped * 100}%`,
-          borderRadius: radius.full,
-          backgroundColor: fill,
-        }}
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            borderRadius: radius.full,
+            backgroundColor: fill,
+          },
+          fillStyle,
+        ]}
       />
     </View>
   );
